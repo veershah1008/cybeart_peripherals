@@ -164,6 +164,26 @@ fn get_layout_keys() -> Vec<LayoutKey> {
         .collect()
 }
 
+#[tauri::command]
+fn minimize_window(window: tauri::Window) {
+    let _ = window.minimize();
+}
+
+#[tauri::command]
+fn maximize_window(window: tauri::Window) {
+    let is_maximized = window.is_maximized().unwrap_or(false);
+    if is_maximized {
+        let _ = window.unmaximize();
+    } else {
+        let _ = window.maximize();
+    }
+}
+
+#[tauri::command]
+fn close_window(window: tauri::Window) {
+    let _ = window.close();
+}
+
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -172,7 +192,10 @@ pub fn run() {
             apply_per_key_rgb,
             remap_key_binding,
             ping,
-            get_layout_keys
+            get_layout_keys,
+            minimize_window,
+            maximize_window,
+            close_window
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

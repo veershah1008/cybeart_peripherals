@@ -25,6 +25,8 @@ body {
 }
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
   border-right: 1px solid #2a171d;
   background: linear-gradient(160deg, rgba(16, 7, 12, 0.88), rgba(6, 6, 10, 0.72));
   padding: 24px 16px;
@@ -144,7 +146,7 @@ body {
 }
 
 .content {
-  padding: 20px 26px;
+  padding: 0 26px 20px 26px;
   animation: app-rise-in 520ms cubic-bezier(0.18, 0.72, 0.22, 1) 70ms both;
   position: relative;
   isolation: isolate;
@@ -209,6 +211,10 @@ body {
   cursor: pointer;
 }
 
+.device-card.large {
+  grid-column: span 2;
+}
+
 .device-card:hover {
   transform: translateY(-3px);
   border-color: rgba(255, 62, 83, 0.56);
@@ -233,6 +239,54 @@ body {
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.34));
+}
+
+.device-card.large .device-card-image-wrap {
+  min-height: 250px;
+}
+
+.device-card.large .device-card-image {
+  max-width: 520px;
+}
+
+.device-hub-shop {
+  display: flex;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.shop-now-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 63, 83, 0.68);
+  border-radius: 999px;
+  color: #ffe4e7;
+  background: linear-gradient(135deg, rgba(255, 46, 66, 0.26), rgba(86, 13, 23, 0.72));
+  box-shadow: 0 8px 24px rgba(255, 28, 49, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.device-hub-shop .shop-now-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.shop-now-button span {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.shop-now-button:hover {
+  transform: translateY(-2px);
+  border-color: #ff7181;
+  box-shadow: 0 12px 30px rgba(255, 28, 49, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .device-card-meta h3 {
@@ -278,6 +332,133 @@ body {
   justify-content: space-between;
   align-items: center;
   animation: app-rise-in 420ms ease-out 120ms both;
+  padding: 0;
+  margin: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  height: 48px;
+  min-height: 48px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+.header-drag {
+  position: absolute;
+  inset: 0;
+  -webkit-app-region: drag;
+  cursor: grab;
+  pointer-events: none;
+}
+
+.header-drag:active {
+  cursor: grabbing;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.header-left {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  min-height: 100%;
+  cursor: grab;
+  pointer-events: auto;
+  min-width: 0;
+  gap: 16px;
+  padding: 0 8px 0 16px;
+}
+
+.header-left h1 {
+  pointer-events: auto;
+  flex-shrink: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.header-left .modes {
+  pointer-events: auto;
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 8px;
+  margin: 0;
+}
+
+.header-left .modes span {
+  pointer-events: auto;
+  margin: 0;
+}
+
+.header-left:active {
+  cursor: grabbing;
+}
+
+.window-controls {
+  display: flex;
+  gap: 0;
+  height: 100%;
+  align-items: center;
+  pointer-events: auto;
+  flex-shrink: 0;
+  padding: 0 8px 0 0;
+  margin: 0;
+}
+
+.window-control-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #87666d;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 200ms ease, background 200ms ease;
+  border-radius: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-app-region: no-drag;
+  flex-shrink: 0;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.window-control-btn:hover {
+  color: #ff2a42;
+  background: rgba(255, 42, 66, 0.15);
+}
+
+.window-control-btn:active {
+  background: rgba(255, 42, 66, 0.25);
+}
+
+.window-control-btn.close:hover {
+  color: #ff1e2f;
+  background: rgba(255, 30, 47, 0.2);
+}
+
+.window-control-btn.close:active {
+  background: rgba(255, 30, 47, 0.3);
 }
 
 .top h1 {
@@ -408,6 +589,14 @@ body {
   margin: 0 auto;
 }
 
+.keyboard-shell-full .keyboard-stage {
+  max-width: 1060px;
+}
+
+.keyboard-shell-full {
+  transform: scale(1);
+}
+
 .keyboard-overlay-image {
   position: absolute;
   inset: 0;
@@ -443,6 +632,14 @@ body {
   -webkit-user-select: none;
 }
 
+.keyboard-shell-full .key {
+  touch-action: none;
+}
+
+.keyboard-shell-full .key:active {
+  cursor: grabbing !important;
+}
+
 .absolute-key {
   position: absolute;
 }
@@ -463,6 +660,12 @@ body {
   border-radius: 10px;
   padding: 12px;
   animation: app-rise-in 520ms ease-out 220ms both;
+}
+
+.layout-adjustment-hint {
+  color: #d39ba4;
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .modal-kicker {
@@ -744,6 +947,12 @@ body {
   100% {
     opacity: 1;
     filter: drop-shadow(0 0 14px rgba(255, 36, 52, 0.2));
+  }
+}
+
+@media (max-width: 760px) {
+  .device-card.large {
+    grid-column: auto;
   }
 }
 

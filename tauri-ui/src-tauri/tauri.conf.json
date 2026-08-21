@@ -15,7 +15,10 @@
         "title": "Nighthawk 75 Control Center",
         "width": 1400,
         "height": 860,
-        "resizable": true
+        "resizable": true,
+        "decorations": false,
+        "transparent": true,
+        "fullscreen": false
       }
     ],
     "bundle": {
@@ -28,6 +31,17 @@
       "dialog": false,
       "endpoints": ["https://github.com/ShreyPatel383/Cybeart-Peripheral-Software/releases/latest/download/latest.json"],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY5OUE5NzNDMEU5RUYwRjIKUldUeThKNE9QSmVhK1V4Mmtka1RwYThMNUFGK1p6MUFrVlp1a3dwWkZKeVpWb0haMGV5NEVnc2QK"
+    },
+    "allowlist": {
+      "window": {
+        "minimize": true,
+        "maximize": true,
+        "close": true,
+        "startDragging": true
+      },
+      "shell": {
+        "open": true
+      }
     }
   }
 }

@@ -14,7 +14,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "1", features = [] }
 
 [dependencies]
-tauri = { version = "1", features = ["updater"] }
+tauri = { version = "1", features = [ "window-close", "window-start-dragging", "window-minimize", "window-maximize", "shell-open", "updater"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"

@@ -1,9 +1,14 @@
 import { invoke } from "@tauri-apps/api/tauri";
 import { checkUpdate, installUpdate } from "@tauri-apps/api/updater";
+import { appWindow } from "@tauri-apps/api/window";
+import { open as openExternal } from "@tauri-apps/api/shell";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import cybeartLogo from "./assets/cybeart-logo.png";
 import keyboardDeviceImage from "./assets/keyboard-batman-transparent.png";
 import keyboardOverlay from "./assets/keyboard-batman-transparent.png";
+import keyboardGapMask from "./assets/keyboard-gap-mask.png";
+import fullKeyboardDeviceImage from "./assets/nighthawk-full-transparent.png";
+import fullKeyboardGapMask from "./assets/nighthawk-full-gap-mask.png";
 
 type EffectName =
   | "Static"
@@ -44,6 +49,7 @@ type LayoutKey = {
   y1: number;
   x2: number;
   y2: number;
+  usePositionOverride?: boolean;
 };
 
 type KeyOffset = {
@@ -56,6 +62,77 @@ type PointerPosition = { x: number; y: number };
 type PerKeyColor = { ledIndex: number; hexColor: string };
 type AppView = "devices" | "lighting";
 type KeyRemapMap = Record<number, number>;
+type DeviceId = "nighthawk75" | "nighthawk-full";
+type DeviceInfo = {
+  id: DeviceId;
+  name: string;
+  description: string;
+  image: string;
+  lightingMask: string;
+  aspectRatio: string;
+  large?: boolean;
+  connection: string;
+  status: string;
+};
+
+// Calibrated from the full-size keyboard image. Dimensions are taken from the
+// physical key definitions below; these values lock each key's top-left corner.
+const FULL_KEYBOARD_LOCKED_POSITIONS: Record<string, [number, number]> = {
+  Esc:[3.13508,12.2993], F1:[12.4765,11.9603], F2:[17.0919,11.9603], F3:[21.4634,12.2993], F4:[26.3227,11.6214], F5:[33.3677,11.9603], F6:[37.9831,11.9603], F7:[42.5985,11.9603], F8:[47.2139,11.9603], F9:[54.137,12.2993], F10:[58.7523,12.2993], F11:[63.2458,12.2993], F12:[68.1051,12.2993], PrtSc:[73.4428,12.2993], Scroll:[79.0338,11.9603], Pause:[83.7711,12.2993],
+  Grave:[3.25704,27.5088], "1":[7.62739,28.1868], "2":[12.3636,27.8478], "3":[16.9779,27.8478], "4":[21.5921,28.1868], "5":[26.3283,27.8478], "6":[30.8206,27.5088], "7":[35.5568,27.5088], "8":[39.9272,27.1698], "9":[44.7854,27.5088], "0":[49.3996,27.8478], Minus:[54.2578,27.8478], Equals:[58.994,27.8478], Backspace:[63.4863,28.5257],
+  Tab:[2.89118,39.9616], Q:[9.82627,40.9786], W:[14.6844,40.3006], E:[19.4206,40.3006], R:[24.0349,40.9786], T:[28.7711,40.3006], Y:[33.0195,40.6396], U:[37.6338,40.6396], I:[42.4919,40.6396], O:[46.9842,40.9786], P:[51.8424,40.6396], LBracket:[56.4567,40.9786], RBracket:[61.1929,40.9786], Backslash:[65.9291,41.3176],
+  CapsLock:[3.01313,53.0924], A:[10.9867,53.7704], S:[15.8448,53.4314], D:[20.4591,53.7704], F:[25.0734,53.4314], G:[29.8096,53.4314], H:[34.4238,53.7704], J:[38.7942,53.7704], K:[43.6523,53.7704], L:[48.3886,53.7704], Semicolon:[53.1248,54.1094], Quote:[57.861,53.7704], Enter:[62.3533,53.0924],
+  LShift:[3.11313,65.5453], Z:[13.4295,66.5622], X:[18.4096,66.2232], C:[22.658,66.5622], V:[27.2722,66.9012], B:[32.1304,66.9012], N:[36.8666,66.5622], M:[41.237,66.9012], Comma:[45.9732,66.5622], Period:[50.5874,66.5622], Slash:[55.0797,66.2233], RShift:[59.8184,66.9012],
+  LCtrl:[2.89118,77.9981], LWin:[8.66585,77.9981], LAlt:[14.9625,79.3371], Space:[21.1908,79.693], RAlt:[49.3201,79.693], Fn:[55.0947,79.015],
+  Home:[73.4323,27.8478], PgUp:[73.5343,40.7291], Delete:[88.2083,79.2837], PgDn:[73.5343,54.8769], Up:[67.9456,66.9012], Left:[63.3302,79.354], Down:[67.8236,79.015], Right:[72.6829,79.354],
+  NumLock:[79.2871,28.5257], NumDivide:[84.2439,28.5257], NumMultiply:[88.8349,28.5257], NumSubtract:[93.4259,28.5257], Num7:[79.531,40.6396], Num8:[84,40.6396], Num9:[88.7129,40.3006], NumAdd:[93.3171,42.6735], Num4:[79.531,53.7704], Num5:[84,53.0924], Num6:[88.8349,53.4314], Num1:[79.4091,66.9012], Num2:[84.122,66.9012], Num3:[88.7129,66.9012], NumEnter:[93.317,67.2402], Num0:[79.5309,79.354]
+};
+
+const FULL_KEYBOARD_LAYOUT: LayoutKey[] = (() => {
+  const keys: LayoutKey[] = [];
+  let ledIndex = 0;
+  const add = (name: string, x: number, y: number, width = 27, height = 27) => {
+    keys.push({ name, ledIndex: ledIndex++, x1: x, y1: y, x2: x + width, y2: y + height, usePositionOverride: false });
+  };
+  const addRow = (y: number, entries: Array<[string, number]>, left = 18, unit = 27, gap = 2.2) => {
+    let x = left;
+    entries.forEach(([name, units]) => {
+      add(name, x, y, unit * units, 27);
+      x += unit * units + gap;
+    });
+  };
+
+  add("Esc", 18, 29, 27);
+  ["F1", "F2", "F3", "F4"].forEach((name, i) => add(name, 70 + i * 30, 29, 27));
+  ["F5", "F6", "F7", "F8"].forEach((name, i) => add(name, 205 + i * 30, 29, 27));
+  ["F9", "F10", "F11", "F12"].forEach((name, i) => add(name, 340 + i * 30, 29, 27));
+  ["PrtSc", "Scroll", "Pause"].forEach((name, i) => add(name, 475 + i * 30, 29, 27));
+
+  addRow(72, [["Grave", 1], ["1", 1], ["2", 1], ["3", 1], ["4", 1], ["5", 1], ["6", 1], ["7", 1], ["8", 1], ["9", 1], ["0", 1], ["Minus", 1], ["Equals", 1], ["Backspace", 2]]);
+  addRow(105, [["Tab", 1.5], ["Q", 1], ["W", 1], ["E", 1], ["R", 1], ["T", 1], ["Y", 1], ["U", 1], ["I", 1], ["O", 1], ["P", 1], ["LBracket", 1], ["RBracket", 1], ["Backslash", 1.5]]);
+  addRow(138, [["CapsLock", 1.75], ["A", 1], ["S", 1], ["D", 1], ["F", 1], ["G", 1], ["H", 1], ["J", 1], ["K", 1], ["L", 1], ["Semicolon", 1], ["Quote", 1], ["Enter", 2.25]]);
+  addRow(171, [["LShift", 2.2], ["Z", 1], ["X", 1], ["C", 1], ["V", 1], ["B", 1], ["N", 1], ["M", 1], ["Comma", 1], ["Period", 1], ["Slash", 0.96], ["RShift", 1.65]]);
+  addRow(204, [["LCtrl", 1.25], ["LWin", 1.25], ["LAlt", 1.05], ["Space", 6.5], ["RAlt", 1.25], ["Fn", 1.25], ["Menu", 1.25], ["RCtrl", 1.5]]);
+
+  addRow(72, [["Insert", 1], ["Home", 1], ["PgUp", 1]], 460);
+  addRow(105, [["Delete", 1], ["End", 1], ["PgDn", 1]], 460);
+  add("Up", 490, 171, 27);
+  add("Left", 460, 204, 27);
+  add("Down", 490, 204, 27);
+  add("Right", 520, 204, 27);
+
+  addRow(72, [["NumLock", 1], ["NumDivide", 1], ["NumMultiply", 1], ["NumSubtract", 1]], 555, 21.5, 2);
+  addRow(105, [["Num7", 1], ["Num8", 1], ["Num9", 1]], 555, 21.5, 2);
+  add("NumAdd", 624, 105, 21.5, 56);
+  addRow(138, [["Num4", 1], ["Num5", 1], ["Num6", 1]], 555, 21.5, 2);
+  addRow(171, [["Num1", 1], ["Num2", 1], ["Num3", 1]], 555, 21.5, 2);
+  add("NumEnter", 624, 171, 21.5, 60);
+  add("Num0", 555, 204, 47.5, 27);
+  add("NumDecimal", 602, 204, 21.5, 27);
+
+  const redundantKeys = new Set(["Menu", "RCtrl", "NumDecimal", "End", "Insert"]);
+  return keys.filter((key) => !redundantKeys.has(key.name));
+})();
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const rgbToCss = (c: Rgb, a = 1) => `rgba(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)}, ${clamp01(a)})`;
@@ -203,6 +280,9 @@ const DEFAULT_EDGE_LAYOUT_SCALE_X = 1.49;
 const EDGE_LAYOUT_SCALE_Y = 1.18;
 const DEFAULT_LIGHT_BLUR_PX = 1.2;
 const DEFAULT_LIGHT_THICKNESS_RATIO = 0.04;
+const FULL_EDGE_LAYOUT_SCALE_X = 1.18;
+const FULL_EDGE_LAYOUT_SCALE_Y = 1.2;
+const FULL_LIGHT_THICKNESS_RATIO = 0.06;
 const EDGE_THICKNESS_MIN_PCT = 0.18;
 const EDGE_THICKNESS_MAX_PCT = 0.86;
 const EDGE_OCCLUSION_PROBE_PCT = 0.3;
@@ -214,7 +294,7 @@ const MATRIX_CHARS = "01アイウエオカキクケコサシスセソZXCVBNM";
 
 function renderedKeyBoxRect(k: LayoutKey, offsets: Record<number, KeyOffset>): RenderKeyRectPct {
   const rect = renderedKeyRect(k, offsets);
-  const boxWidthScale = KEY_BOX_WIDTH_SCALE_OVERRIDES[k.name] ?? KEY_BOX_WIDTH_SCALE;
+  const boxWidthScale = k.usePositionOverride === false ? 1 : (KEY_BOX_WIDTH_SCALE_OVERRIDES[k.name] ?? KEY_BOX_WIDTH_SCALE);
   const baseWidth = rect.right - rect.left;
   const boxWidth = baseWidth * boxWidthScale;
   const boxLeft = rect.left - (boxWidth - baseWidth) / 2;
@@ -227,17 +307,27 @@ function renderedKeyBoxRect(k: LayoutKey, offsets: Record<number, KeyOffset>): R
 }
 
 function renderedKeyRect(k: LayoutKey, offsets: Record<number, KeyOffset>): RenderKeyRectPct {
-  const override = KEY_POSITION_OVERRIDES[k.name];
   const custom = offsets[k.ledIndex] ?? { x: 0, y: 0 };
+  const lockedPosition = FULL_KEYBOARD_LOCKED_POSITIONS[k.name];
+  if (lockedPosition && k.usePositionOverride === false) {
+    const [left, top] = lockedPosition;
+    return {
+      left: left + custom.x,
+      top: top + custom.y,
+      right: left + custom.x + ((k.x2 - k.x1) / 650) * 100,
+      bottom: top + custom.y + ((k.y2 - k.y1) / 265) * 100
+    };
+  }
+  const override = k.usePositionOverride === false ? undefined : KEY_POSITION_OVERRIDES[k.name];
   const baseLeft = override ? override.left : (k.x1 / 650) * 100;
   const baseTop = override ? override.top : (k.y1 / 265) * 100;
   const ny = k.y1 / 265;
-  const perspectiveGrow = 1 + Math.max(0, ny - 0.45) * 0.2;
-  const widthScale = KEY_WIDTH_SCALE_OVERRIDES[k.name] ?? 1;
+  const perspectiveGrow = k.usePositionOverride === false ? 1 : 1 + Math.max(0, ny - 0.45) * 0.2;
+  const widthScale = k.usePositionOverride === false ? 1 : (KEY_WIDTH_SCALE_OVERRIDES[k.name] ?? 1);
   const widthPct = (((k.x2 - k.x1) / 650) * 100) * perspectiveGrow * widthScale;
-  const heightPct = (((k.y2 - k.y1) / 265) * 100) * (1 + Math.max(0, ny - 0.55) * 0.08);
+  const heightPct = (((k.y2 - k.y1) / 265) * 100) * (k.usePositionOverride === false ? 1 : 1 + Math.max(0, ny - 0.55) * 0.08);
   const baseWidthPct = (((k.x2 - k.x1) / 650) * 100) * perspectiveGrow;
-  const left = baseLeft + custom.x + (KEY_WIDTH_LEFT_ANCHOR.has(k.name) ? 0 : (baseWidthPct - widthPct) / 2);
+  const left = baseLeft + custom.x + (k.usePositionOverride !== false && KEY_WIDTH_LEFT_ANCHOR.has(k.name) ? 0 : (baseWidthPct - widthPct) / 2);
   const top = baseTop + custom.y;
   return { left, top, right: left + widthPct, bottom: top + heightPct };
 }
@@ -247,6 +337,7 @@ function buildEdgeLightSegments(
   offsets: Record<number, KeyOffset>,
   colorAt: (k: LayoutKey) => Rgb,
   edgeLayoutScaleX: number,
+  edgeLayoutScaleY: number,
   edgeThicknessRatio: number
 ): EdgeLightSeg[] {
   const shells: EdgeShell[] = [];
@@ -277,7 +368,7 @@ function buildEdgeLightSegments(
     if (keyW <= 0 || keyH <= 0) continue;
 
     const shellW = keyW * edgeLayoutScaleX;
-    const shellH = keyH * EDGE_LAYOUT_SCALE_Y;
+    const shellH = keyH * edgeLayoutScaleY;
     const shellLeft = rect.left - (shellW - keyW) / 2;
     const shellTop = rect.top - (shellH - keyH) / 2;
     const shellRight = shellLeft + shellW;
@@ -349,31 +440,35 @@ function buildEdgeLightSegments(
 function App() {
   const [effect, setEffect] = useState<EffectName>("Static");
   const [activeView, setActiveView] = useState<AppView>("devices");
+  const [selectedDeviceId, setSelectedDeviceId] = useState<DeviceId>("nighthawk75");
   const [hex, setHex] = useState("#ff1e2f");
   const [brightness, setBrightness] = useState(4);
   const [speed, setSpeed] = useState(2);
   const [wireless, setWireless] = useState(false);
   const [randomColor, setRandomColor] = useState(false);
-  const layoutOffsetX = -0.1;
-  const layoutOffsetY = 0.85;
-  const layoutScale = 93.8;
+  const isFullKeyboard = selectedDeviceId === "nighthawk-full";
+  const layoutOffsetX = isFullKeyboard ? 0 : -0.1;
+  const layoutOffsetY = isFullKeyboard ? 0 : 0.85;
+  const layoutScale = isFullKeyboard ? 100 : 93.8;
   const layoutScaleX = 100;
   const layoutScaleY = 100;
-  const layoutPadding = 0.6;
+  const layoutPadding = isFullKeyboard ? 0 : 0.6;
   const imageOffsetX = 0;
   const imageOffsetY = 0;
-  const imageScaleX = 94.6;
-  const imageScaleY = 94.6;
+  const imageScaleX = isFullKeyboard ? 100 : 94.6;
+  const imageScaleY = isFullKeyboard ? 100 : 94.6;
   const [layoutKeys, setLayoutKeys] = useState<LayoutKey[]>([]);
   const editMode = false;
   const [activeKeyId, setActiveKeyId] = useState<number | null>(null);
   const [keyOffsets, setKeyOffsets] = useState<Record<number, KeyOffset>>({});
   const [previewT, setPreviewT] = useState(0);
-  const lightWidthScale = DEFAULT_EDGE_LAYOUT_SCALE_X;
-  const lightThicknessRatio = DEFAULT_LIGHT_THICKNESS_RATIO;
+  const lightWidthScale = isFullKeyboard ? FULL_EDGE_LAYOUT_SCALE_X : DEFAULT_EDGE_LAYOUT_SCALE_X;
+  const lightHeightScale = isFullKeyboard ? FULL_EDGE_LAYOUT_SCALE_Y : EDGE_LAYOUT_SCALE_Y;
+  const lightThicknessRatio = isFullKeyboard ? FULL_LIGHT_THICKNESS_RATIO : DEFAULT_LIGHT_THICKNESS_RATIO;
   const lightBlurPx = DEFAULT_LIGHT_BLUR_PX;
   const [status, setStatus] = useState("Disconnected");
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const draggedKeyRef = useRef(false);
   const pageRef = useRef<HTMLDivElement | null>(null);
   const perKeyPaintModeRef = useRef<"paint" | "erase" | null>(null);
   const [pointerPos, setPointerPos] = useState<PointerPosition | null>(null);
@@ -385,8 +480,8 @@ function App() {
   const [rebindTargetKeyId, setRebindTargetKeyId] = useState<number | null>(null);
   const bgDots = useMemo(
     () => {
-      const columns = 28;
-      const rows = 15;
+      const columns = 42;
+      const rows = 23;
       const xInset = 1.2;
       const yInset = 1.6;
       const xStep = (100 - xInset * 2) / (columns - 1);
@@ -416,29 +511,118 @@ function App() {
     []
   );
   const devices = useMemo(
-    () => [
+    (): DeviceInfo[] => [
       {
         id: "nighthawk75",
         name: "Cybeart Nighthawk 75",
         description: "The Batman edition mechanical keyboard",
         image: keyboardDeviceImage,
+        lightingMask: keyboardGapMask,
+        aspectRatio: "650 / 265",
+        connection: wireless ? "Wireless profile ready" : "USB connected",
+        status: "Online"
+      },
+      {
+        id: "nighthawk-full",
+        name: "Cybeart Nighthawk Full",
+        description: "Full-size mechanical keyboard with a dedicated lighting preview.",
+        image: fullKeyboardDeviceImage,
+        lightingMask: fullKeyboardGapMask,
+        aspectRatio: "656 / 236",
+        large: true,
         connection: wireless ? "Wireless profile ready" : "USB connected",
         status: "Online"
       }
     ],
     [wireless]
   );
+  const selectedDevice = devices.find((device) => device.id === selectedDeviceId) ?? devices[0];
 
   const keyboardGlow = useMemo(
     () => ({ boxShadow: `0 0 32px ${hex}55, 0 0 8px ${hex}` }),
     [hex]
   );
 
+  const handleMinimize = useCallback(async () => {
+    console.log("Minimize button clicked");
+    try {
+      await invoke("minimize_window");
+      console.log("Window minimized");
+    } catch (e) {
+      console.error("Minimize failed:", e);
+    }
+  }, []);
+
+  const handleMaximize = useCallback(async () => {
+    console.log("Maximize button clicked");
+    try {
+      await invoke("maximize_window");
+      console.log("Window toggled");
+    } catch (e) {
+      console.error("Maximize failed:", e);
+    }
+  }, []);
+
+  const handleClose = useCallback(async () => {
+    console.log("Close button clicked");
+    try {
+      await invoke("close_window");
+      console.log("Window closed");
+    } catch (e) {
+      console.error("Close failed:", e);
+    }
+  }, []);
+
+  const handleShopNow = useCallback(async (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    try {
+      await openExternal("https://cybeart.com");
+    } catch (error) {
+      console.error("Could not open Cybeart website:", error);
+    }
+  }, []);
+
   useEffect(() => {
+    // Add manual window dragging
+    const headerLeft = document.querySelector('.header-left') as HTMLElement;
+    if (!headerLeft) return;
+
+    const handleMouseDown = (e: MouseEvent) => {
+      // Don't drag if clicking a button
+      const target = e.target as HTMLElement;
+      if (target?.classList?.contains('window-control-btn')) return;
+      if (target?.closest('.window-controls')) return;
+
+      // Request dragging from Tauri
+      try {
+        appWindow.startDragging().catch(err => {
+          console.log("Drag not supported or not available:", err);
+        });
+      } catch (err) {
+        console.log("Error starting drag:", err);
+      }
+    };
+
+    headerLeft.addEventListener('mousedown', handleMouseDown);
+    return () => headerLeft.removeEventListener('mousedown', handleMouseDown);
+  }, []);
+
+  useEffect(() => {
+    setActiveKeyId(null);
+    setKeyOffsets({});
+    setShowRebindPrompt(false);
+    setShowRebindKeyboard(false);
+    setRebindTargetKeyId(null);
+
+    if (selectedDeviceId === "nighthawk-full") {
+      setLayoutKeys(FULL_KEYBOARD_LAYOUT);
+      return;
+    }
+
     invoke<LayoutKey[]>("get_layout_keys")
       .then(setLayoutKeys)
       .catch((e) => setStatus(`Layout error: ${String(e)}`));
-  }, []);
+  }, [selectedDeviceId]);
 
   useEffect(() => {
     let raf = 0;
@@ -537,10 +721,14 @@ function App() {
     const startX = event.clientX;
     const startY = event.clientY;
     const initial = keyOffsets[keyId] ?? { x: 0, y: 0 };
+    draggedKeyRef.current = false;
 
     const onMove = (moveEvent: PointerEvent) => {
       const dxPct = ((moveEvent.clientX - startX) / stageRect.width) * 100;
       const dyPct = ((moveEvent.clientY - startY) / stageRect.height) * 100;
+      if (Math.abs(moveEvent.clientX - startX) > 2 || Math.abs(moveEvent.clientY - startY) > 2) {
+        draggedKeyRef.current = true;
+      }
       setKeyOffsets((prev) => ({
         ...prev,
         [keyId]: { x: initial.x + dxPct, y: initial.y + dyPct }
@@ -817,8 +1005,8 @@ function App() {
   }, [previewT, effect, hex, brightness, speed, randomColor, layoutKeys, perKeyColors]);
 
   const edgeLights = useMemo(
-    () => buildEdgeLightSegments(layoutKeys, keyOffsets, getPreviewColor, lightWidthScale, lightThicknessRatio),
-    [layoutKeys, keyOffsets, getPreviewColor, lightWidthScale, lightThicknessRatio]
+    () => buildEdgeLightSegments(layoutKeys, keyOffsets, getPreviewColor, lightWidthScale, lightHeightScale, lightThicknessRatio),
+    [layoutKeys, keyOffsets, getPreviewColor, lightWidthScale, lightHeightScale, lightThicknessRatio]
   );
 
   const handlePagePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -872,13 +1060,12 @@ function App() {
             const dx = pointerPos ? dot.leftPct - pointerPos.x : Infinity;
             const dy = pointerPos ? dot.topPct - pointerPos.y : Infinity;
             const distance = Math.hypot(dx, dy);
-            const glowRadius = 14;
+            const glowRadius = 11;
             const glowStrength = pointerPos ? Math.max(0, 1 - distance / glowRadius) : 0;
-            const scale = 1 + glowStrength * 1.65;
-            const opacity = 0.34 + glowStrength * 0.62;
-            const haloSize = 4 + glowStrength * 20;
-            const coreColor = `rgba(${255 - glowStrength * 12}, ${154 + glowStrength * 56}, ${165 + glowStrength * 42}, ${0.5 + glowStrength * 0.45})`;
-            const glowColor = `rgba(255, ${86 + glowStrength * 80}, ${106 + glowStrength * 42}, ${0.1 + glowStrength * 0.5})`;
+            const opacity = 0.28 + glowStrength * 0.28;
+            const haloSize = 2 + glowStrength * 6;
+            const coreColor = `rgba(255, ${128 + glowStrength * 40}, ${141 + glowStrength * 34}, ${0.46 + glowStrength * 0.24})`;
+            const glowColor = `rgba(255, ${86 + glowStrength * 40}, ${106 + glowStrength * 28}, ${0.08 + glowStrength * 0.25})`;
 
             return (
               <span
@@ -888,9 +1075,9 @@ function App() {
                   left: `${dot.leftPct}%`,
                   top: `${dot.topPct}%`,
                   opacity,
-                  transform: `translateZ(0) scale(${scale})`,
+                  transform: "translateZ(0)",
                   background: `radial-gradient(circle at 35% 35%, ${coreColor}, rgba(145, 97, 104, ${0.72 + glowStrength * 0.12}) 72%, rgba(76, 41, 48, ${0.56 + glowStrength * 0.18}) 100%)`,
-                  boxShadow: `0 0 ${haloSize}px ${glowColor}, 0 0 ${haloSize * 1.7}px rgba(255, 70, 92, ${glowStrength * 0.22})`
+                  boxShadow: `0 0 ${haloSize}px ${glowColor}, 0 0 ${haloSize * 1.5}px rgba(255, 70, 92, ${glowStrength * 0.1})`
                 }}
               />
             );
@@ -913,16 +1100,52 @@ function App() {
             </button>
           </>
         )}
+        <div className="device-hub-shop">
+          <a className="shop-now-button" href="https://cybeart.com" onClick={handleShopNow}>
+            Shop Now <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </aside>
 
       <main className="content">
         {activeView === "devices" ? (
           <>
             <header className="top devices-top">
-              <h1>DEVICES</h1>
-              <div className="modes">
-                <span className="active">DETECTED</span>
-                <span>READY</span>
+              <div className="header-drag" data-tauri-drag-region />
+              <div className="header-content">
+                <div className="header-left">
+                  <h1>DEVICES</h1>
+                  <div className="modes">
+                    <span className="active">DETECTED</span>
+                    <span>READY</span>
+                  </div>
+                </div>
+                <div className="window-controls">
+                  <button 
+                    className="window-control-btn" 
+                    onClick={handleMinimize} 
+                    title="Minimize"
+                    type="button"
+                  >
+                    −
+                  </button>
+                  <button 
+                    className="window-control-btn" 
+                    onClick={handleMaximize} 
+                    title="Maximize"
+                    type="button"
+                  >
+                    □
+                  </button>
+                  <button 
+                    className="window-control-btn close" 
+                    onClick={handleClose} 
+                    title="Close"
+                    type="button"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
             </header>
 
@@ -938,8 +1161,11 @@ function App() {
               {devices.map((device) => (
                 <button
                   key={device.id}
-                  className="device-card"
-                  onClick={() => setActiveView("lighting")}
+                  className={`device-card ${device.large ? "large" : ""}`}
+                  onClick={() => {
+                    setSelectedDeviceId(device.id);
+                    setActiveView("lighting");
+                  }}
                 >
                   <div className="device-card-image-wrap">
                     <img src={device.image} alt={device.name} className="device-card-image" />
@@ -962,18 +1188,49 @@ function App() {
         ) : (
           <>
             <header className="top">
-              <h1>CYBEART NIGHTHAWK 75 - THE BATMAN</h1>
-              <div className="modes">
-                <span className="active">LIGHTING</span>
-                <span>FN1</span>
-                <span>FN2</span>
-                <span>TAP</span>
+              <div className="header-drag" data-tauri-drag-region />
+              <div className="header-content">
+                <div className="header-left">
+                  <h1>{selectedDevice.name.toUpperCase()}</h1>
+                  <div className="modes">
+                    <span className="active">LIGHTING</span>
+                    <span>FN1</span>
+                    <span>FN2</span>
+                    <span>TAP</span>
+                  </div>
+                </div>
+                <div className="window-controls">
+                  <button 
+                    className="window-control-btn" 
+                    onClick={handleMinimize} 
+                    title="Minimize"
+                    type="button"
+                  >
+                    −
+                  </button>
+                  <button 
+                    className="window-control-btn" 
+                    onClick={handleMaximize} 
+                    title="Maximize"
+                    type="button"
+                  >
+                    □
+                  </button>
+                  <button 
+                    className="window-control-btn close" 
+                    onClick={handleClose} 
+                    title="Close"
+                    type="button"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
             </header>
 
-            <section className="keyboard-shell" style={keyboardGlow}>
+            <section className={`keyboard-shell ${selectedDevice.large ? "keyboard-shell-full" : ""}`} style={keyboardGlow}>
               <div className="bat-mark" />
-              <div className="keyboard-stage" ref={stageRef}>
+              <div className="keyboard-stage" ref={stageRef} style={{ aspectRatio: selectedDevice.aspectRatio }}>
                 <div
                   className="keyboard-grid"
                   style={{
@@ -988,10 +1245,10 @@ function App() {
                   <div
                     className="keyboard-light-layer"
                     style={{
-                      maskImage: `url(${keyboardOverlay})`,
+                      maskImage: `url(${selectedDevice.lightingMask})`,
                       maskSize: "100% 100%",
                       maskRepeat: "no-repeat",
-                      WebkitMaskImage: `url(${keyboardOverlay})`,
+                      WebkitMaskImage: `url(${selectedDevice.lightingMask})`,
                       WebkitMaskSize: "100% 100%",
                       WebkitMaskRepeat: "no-repeat"
                     }}
@@ -1050,6 +1307,16 @@ function App() {
                           }}
                           onPointerEnter={() => continuePerKeyPaint(k)}
                           onClick={() => {
+                            if (editMode) {
+                              // A drag ends with a click in most browsers; do not
+                              // treat it as a request to rebind the key.
+                              if (draggedKeyRef.current) {
+                                draggedKeyRef.current = false;
+                                return;
+                              }
+                              setActiveKeyId(k.ledIndex);
+                              return;
+                            }
                             setActiveKeyId(k.ledIndex);
                             if (effect === "PerKeyRgb") {
                               paintKey(k.ledIndex, perKeyColors[k.ledIndex] ?? hex);
@@ -1058,7 +1325,7 @@ function App() {
                             startRebindFlow(k);
                           }}
                         >
-                          {k.name}
+                          {!isFullKeyboard && k.name}
                         </div>
                       );
                     })}
@@ -1087,12 +1354,12 @@ function App() {
                   )}
                 </div>
                 <img
-                  src={keyboardOverlay}
+                  src={selectedDevice.image}
                   className="keyboard-overlay-image"
                   style={{
                     transform: `translate(${imageOffsetX}%, ${imageOffsetY}%) scaleX(${imageScaleX / 100}) scaleY(${imageScaleY / 100})`
                   }}
-                  alt="Keyboard overlay"
+                  alt={`${selectedDevice.name} lighting preview`}
                 />
               </div>
             </section>
@@ -1146,8 +1413,6 @@ function App() {
 
               <button onClick={applyEffect}>Apply Effect</button>
               <button onClick={checkForUpdates}>Check for Updates</button>
-              <button onClick={resetActiveKey} disabled={activeKeyId === null}>Reset Selected Key</button>
-              <button onClick={resetAllKeys}>Reset All Key Offsets</button>
               {effect === "PerKeyRgb" && (
                 <button onClick={() => fillAllKeysWithColor(hex)}>
                   Fill All Keys
