@@ -214,7 +214,7 @@ export function DeviceCard({
                       width: `${rect.right - rect.left}%`,
                       height: `${rect.bottom - rect.top}%`,
                       cursor: editMode ? "grab" : effect === "PerKeyRgb" ? "pointer" : "default",
-                      outline: activeKeyId === k.ledIndex ? "1px solid #ff3b4e" : undefined,
+                      outline: activeKeyId === k.ledIndex ? "1px solid #C1121F" : undefined,
                       background: effect === "PerKeyRgb" ? rgbToCss(previewColor, 0.22) : undefined,
                       boxShadow: effect === "PerKeyRgb" ? `inset 0 0 0 1px ${rgbToCss(previewColor, 0.35)}` : undefined
                     }}

@@ -9,11 +9,14 @@ import fullKeyboardGapMask from "./assets/nighthawk-full-gap-mask.png";
 import { DeviceCard } from "./components/DeviceCard";
 import { LightingPanel } from "./components/LightingPanel";
 import { MacrosCard } from "./components/MacrosCard";
+import { MouseButtonsCard } from "./components/MouseButtonsCard";
+import { MouseDeviceCard } from "./components/MouseDeviceCard";
+import { MousePerformancePanel } from "./components/MousePerformancePanel";
 import { ProfileCard } from "./components/ProfileCard";
 import { PromoCard } from "./components/PromoCard";
 import { RebindDrawer } from "./components/RebindDrawer";
 import { SettingsCard } from "./components/SettingsCard";
-import { TopBar } from "./components/TopBar";
+import { TopBar, type DeviceTab } from "./components/TopBar";
 import {
   buildEdgeLightSegments,
   DEFAULT_EDGE_LAYOUT_SCALE_X,
@@ -41,6 +44,7 @@ import type {
 } from "./types/cybeart";
 
 function App() {
+  const [activeDeviceTab, setActiveDeviceTab] = useState<DeviceTab>("keyboard");
   const [effect, setEffect] = useState<EffectName>("Static");
   const [selectedDeviceId] = useState<DeviceId>("nighthawk75");
   const [hex, setHex] = useState("#ff3b4e");
@@ -529,89 +533,114 @@ function App() {
   return (
     <div className="app-shell">
       <TopBar
+        activeDeviceTab={activeDeviceTab}
+        onChangeDeviceTab={setActiveDeviceTab}
+        onOpenShop={() => {
+          openExternal("https://cybeart.com").catch((err) => {
+            console.error("Could not open Cybeart website:", err);
+          });
+        }}
         onMinimize={handleMinimize}
         onMaximize={handleMaximize}
         onClose={handleClose}
       />
 
       <main className="dashboard">
-        <div className="top-row">
-          <DeviceCard
-            device={selectedDevice}
-            wireless={wireless}
-            onToggleWireless={() => setWireless((prev) => !prev)}
-            effect={effect}
-            hex={hex}
-            isFullKeyboard={isFullKeyboard}
-            layoutKeys={layoutKeys}
-            keyOffsets={keyOffsets}
-            editMode={editMode}
-            activeKeyId={activeKeyId}
-            activeLayoutKey={activeLayoutKey}
-            perKeyColors={perKeyColors}
-            edgeLights={edgeLights}
-            showRebindPrompt={showRebindPrompt}
-            stageRef={stageRef}
-            draggedKeyRef={draggedKeyRef}
-            layoutPadding={layoutPadding}
-            layoutOffsetX={layoutOffsetX}
-            layoutOffsetY={layoutOffsetY}
-            layoutScale={layoutScale}
-            layoutScaleX={layoutScaleX}
-            layoutScaleY={layoutScaleY}
-            imageOffsetX={imageOffsetX}
-            imageOffsetY={imageOffsetY}
-            imageScaleX={imageScaleX}
-            imageScaleY={imageScaleY}
-            getPreviewColor={getPreviewColor}
-            onStartPerKeyPaint={startPerKeyPaint}
-            onContinuePerKeyPaint={continuePerKeyPaint}
-            onStartKeyDrag={startKeyDrag}
-            onSetActiveKeyId={setActiveKeyId}
-            onPaintKey={paintKey}
-            onStartRebindFlow={startRebindFlow}
-            onOpenRebindKeyboard={openRebindKeyboard}
-            onCloseRebindFlow={closeRebindFlow}
-          />
+        {activeDeviceTab === "keyboard" ? (
+          <>
+            <div className="top-row">
+              <DeviceCard
+                device={selectedDevice}
+                wireless={wireless}
+                onToggleWireless={() => setWireless((prev) => !prev)}
+                effect={effect}
+                hex={hex}
+                isFullKeyboard={isFullKeyboard}
+                layoutKeys={layoutKeys}
+                keyOffsets={keyOffsets}
+                editMode={editMode}
+                activeKeyId={activeKeyId}
+                activeLayoutKey={activeLayoutKey}
+                perKeyColors={perKeyColors}
+                edgeLights={edgeLights}
+                showRebindPrompt={showRebindPrompt}
+                stageRef={stageRef}
+                draggedKeyRef={draggedKeyRef}
+                layoutPadding={layoutPadding}
+                layoutOffsetX={layoutOffsetX}
+                layoutOffsetY={layoutOffsetY}
+                layoutScale={layoutScale}
+                layoutScaleX={layoutScaleX}
+                layoutScaleY={layoutScaleY}
+                imageOffsetX={imageOffsetX}
+                imageOffsetY={imageOffsetY}
+                imageScaleX={imageScaleX}
+                imageScaleY={imageScaleY}
+                getPreviewColor={getPreviewColor}
+                onStartPerKeyPaint={startPerKeyPaint}
+                onContinuePerKeyPaint={continuePerKeyPaint}
+                onStartKeyDrag={startKeyDrag}
+                onSetActiveKeyId={setActiveKeyId}
+                onPaintKey={paintKey}
+                onStartRebindFlow={startRebindFlow}
+                onOpenRebindKeyboard={openRebindKeyboard}
+                onCloseRebindFlow={closeRebindFlow}
+              />
 
-          <LightingPanel
-            effect={effect}
-            onChangeEffect={setEffect}
-            hex={hex}
-            onChangeHex={setHex}
-            selectedPerKeyHex={selectedPerKeyHex}
-            activeKeyId={activeKeyId}
-            onApplyColorToSelectedKey={applyColorToSelectedKey}
-            onFillAllKeys={fillAllKeysWithColor}
-            onClearPerKeyColors={clearPerKeyColors}
-            brightness={brightness}
-            onChangeBrightness={setBrightness}
-            speed={speed}
-            onChangeSpeed={setSpeed}
-            randomColor={randomColor}
-            onChangeRandomColor={setRandomColor}
-            onApplyEffect={applyEffect}
-            onApplyPreset={applyPreset}
-            status={status}
-          />
-        </div>
+              <LightingPanel
+                effect={effect}
+                onChangeEffect={setEffect}
+                hex={hex}
+                onChangeHex={setHex}
+                selectedPerKeyHex={selectedPerKeyHex}
+                activeKeyId={activeKeyId}
+                onApplyColorToSelectedKey={applyColorToSelectedKey}
+                onFillAllKeys={fillAllKeysWithColor}
+                onClearPerKeyColors={clearPerKeyColors}
+                brightness={brightness}
+                onChangeBrightness={setBrightness}
+                speed={speed}
+                onChangeSpeed={setSpeed}
+                randomColor={randomColor}
+                onChangeRandomColor={setRandomColor}
+                onApplyEffect={applyEffect}
+                onApplyPreset={applyPreset}
+                status={status}
+              />
+            </div>
 
-        <div className="bottom-row">
-          <ProfileCard />
-          <MacrosCard />
-          <SettingsCard onCheckForUpdates={checkForUpdates} />
-          <PromoCard onShopNow={handleShopNow} />
-        </div>
+            <div className="bottom-row">
+              <ProfileCard />
+              <MacrosCard />
+              <SettingsCard onCheckForUpdates={checkForUpdates} />
+              <PromoCard variant="keyboard" onShopNow={handleShopNow} />
+            </div>
 
-        {showRebindKeyboard && (
-          <RebindDrawer
-            rebindTargetKey={rebindTargetKey}
-            rebindTargetKeyId={rebindTargetKeyId}
-            remappedKeys={remappedKeys}
-            layoutKeys={layoutKeys}
-            onClose={closeRebindFlow}
-            onSelectSourceKey={selectRebindSourceKey}
-          />
+            {showRebindKeyboard && (
+              <RebindDrawer
+                rebindTargetKey={rebindTargetKey}
+                rebindTargetKeyId={rebindTargetKeyId}
+                remappedKeys={remappedKeys}
+                layoutKeys={layoutKeys}
+                onClose={closeRebindFlow}
+                onSelectSourceKey={selectRebindSourceKey}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <div className="top-row">
+              <MouseDeviceCard />
+              <MousePerformancePanel />
+            </div>
+
+            <div className="bottom-row">
+              <ProfileCard />
+              <MouseButtonsCard />
+              <SettingsCard onCheckForUpdates={checkForUpdates} />
+              <PromoCard variant="mouse" onShopNow={handleShopNow} />
+            </div>
+          </>
         )}
       </main>
     </div>

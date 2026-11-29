@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 400" fill="none">
+  <defs>
+    <radialGradient id="underglow" cx="50%" cy="88%" r="46%">
+      <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.7" />
+      <stop offset="55%" stop-color="#ff3b4e" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#ff3b4e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="130" y1="28" x2="130" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c2c33" />
+      <stop offset="35%" stop-color="#1b1b20" />
+      <stop offset="100%" stop-color="#111115" />
+    </linearGradient>
+    <linearGradient id="shellHighlight" x1="65" y1="40" x2="195" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle red underglow -->
+  <ellipse cx="130" cy="340" rx="95" ry="42" fill="url(#underglow)" />
+
+  <!-- Outer mouse silhouette -->
+  <path
+    d="M130 28 C82 28 52 68 48 130 L44 235 C41 305 74 364 130 364 C186 364 219 305 216 235 L212 130 C208 68 178 28 130 28 Z"
+    fill="url(#bodyGrad)"
+    stroke="#3a3a44"
+    stroke-width="1.5"
+  />
+  <path
+    d="M130 28 C82 28 52 68 48 130 L44 235 C41 305 74 364 130 364 C186 364 219 305 216 235 L212 130 C208 68 178 28 130 28 Z"
+    fill="url(#shellHighlight)"
+  />
+
+  <!-- Left / Right click split -->
+  <path d="M51 154 Q130 162 209 154" stroke="#0d0d10" stroke-width="2" />
+  <line x1="130" y1="30" x2="130" y2="158" stroke="#0d0d10" stroke-width="2" />
+
+  <!-- Side buttons -->
+  <rect x="40" y="148" width="5" height="34" rx="2.5" fill="#292930" stroke="#454552" stroke-width="0.8" />
+  <rect x="40" y="190" width="5" height="34" rx="2.5" fill="#292930" stroke="#454552" stroke-width="0.8" />
+
+  <!-- Scroll wheel -->
+  <rect x="119" y="64" width="22" height="50" rx="11" fill="#0d0d11" stroke="#3c3c46" stroke-width="1.2" />
+  <rect x="122" y="69" width="16" height="40" rx="8" fill="#1b1b22" stroke="#ff3b4e" stroke-width="1.8" />
+  <line x1="124" y1="78" x2="136" y2="78" stroke="#ff3b4e" stroke-width="1.2" opacity="0.8" />
+  <line x1="124" y1="86" x2="136" y2="86" stroke="#ff3b4e" stroke-width="1.2" opacity="0.8" />
+  <line x1="124" y1="94" x2="136" y2="94" stroke="#ff3b4e" stroke-width="1.2" opacity="0.8" />
+  <line x1="124" y1="102" x2="136" y2="102" stroke="#ff3b4e" stroke-width="1.2" opacity="0.8" />
+
+  <!-- DPI button -->
+  <rect x="124" y="128" width="12" height="18" rx="4" fill="#24242b" stroke="#444450" stroke-width="1" />
+
+  <!-- Bottom LED rim -->
+  <path
+    d="M66 318 C82 348 104 360 130 360 C156 360 178 348 194 318"
+    stroke="#ff3b4e"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    opacity="0.85"
+  />
+</svg>

@@ -41,7 +41,7 @@ const EXTRA_EFFECTS: EffectName[] = [
   "Off"
 ];
 
-const COLOR_SWATCHES = ["#ff3b4e", "#8b3dff", "#00d4ff", "#ffffff"];
+const COLOR_SWATCHES = ["#C1121F", "#8b3dff", "#00d4ff", "#ffffff"];
 
 function EffectIcon({ kind }: { kind: "sun" | "wave" | "spectrum" | "sine" | "grid" }) {
   switch (kind) {

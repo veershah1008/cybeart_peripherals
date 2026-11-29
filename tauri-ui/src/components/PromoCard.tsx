@@ -1,12 +1,14 @@
 import type { MouseEvent } from "react";
 import keyboardPromoImage from "../assets/keyboard-batman-transparent.png";
+import mouseTempImage from "../assets/mouse-temp.svg";
 import cybeartLogo from "../assets/cybeart-logo.png";
 
 type PromoCardProps = {
+  variant?: "keyboard" | "mouse";
   onShopNow: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-export function PromoCard({ onShopNow }: PromoCardProps) {
+export function PromoCard({ variant = "keyboard", onShopNow }: PromoCardProps) {
   return (
     <a
       className="card bottom-card promo-card"
@@ -24,9 +26,9 @@ export function PromoCard({ onShopNow }: PromoCardProps) {
       </div>
 
       <img
-        src={keyboardPromoImage}
-        alt="Nighthawk 75"
-        className="promo-keyboard-img"
+        src={variant === "mouse" ? mouseTempImage : keyboardPromoImage}
+        alt={variant === "mouse" ? "Artemis Mouse" : "Nighthawk 75"}
+        className={variant === "mouse" ? "promo-mouse-img" : "promo-keyboard-img"}
       />
     </a>
   );
