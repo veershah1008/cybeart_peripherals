@@ -1,96 +1,98 @@
+import { ChevronLeft } from "lucide-react";
 import mouseTempImage from "../assets/mouse-temp.svg";
+import SlingButton from "./ui/SlingButton";
+import TiltedCard from "./ui/TiltedCard";
 
-export function MouseDeviceCard() {
+type MouseDeviceCardProps = {
+  onSwitchToKeyboard: () => void;
+};
+
+export function MouseDeviceCard({ onSwitchToKeyboard }: MouseDeviceCardProps) {
   return (
-    <section className="card device-card-panel">
-      <div className="device-card-header">
-        <div className="device-title-group">
-          <h1 className="device-title">Artemis</h1>
-          <div className="device-icon-row">
-            <span className="device-mini-icon mouse-battery-pill" title="Battery">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="6" y="7" width="12" height="14" rx="2" />
-                <line x1="10" y1="3" x2="14" y2="3" />
-                <line x1="9" y1="11" x2="15" y2="11" />
-                <line x1="9" y1="15" x2="15" y2="15" />
-              </svg>
-              <span>92%</span>
-            </span>
+    <TiltedCard
+      containerWidth="100%"
+      containerHeight="100%"
+      imageWidth="100%"
+      imageHeight="100%"
+      radius={24}
+      perspective={1400}
+      rotateAmplitude={4}
+      scaleOnHover={1.008}
+      glare={0.18}
+      shadow={0.25}
+      showTooltip={false}
+      intro={false}
+      faceClassName="studio-card studio-device-card"
+    >
+      <div className="studio-device-top">
+        <h1 className="studio-hero-title">
+          ARTEMIS
+          <br />
+          PRO
+        </h1>
 
-            <span className="device-mini-icon" title="2.4G Wireless">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-                <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                <line x1="12" y1="20" x2="12.01" y2="20" />
-              </svg>
-            </span>
-
-            <span className="device-mini-icon mouse-usb-pill" title="USB">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="7" y="3" width="10" height="18" rx="5" />
-                <line x1="12" y1="7" x2="12" y2="10" />
-              </svg>
-              <span>USB</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="connection-pill">
+        <div className="studio-connection-chip">
           <span className="connection-dot" />
-          <span>Connected · 2.4G</span>
+          <span>2.4G · 92%</span>
         </div>
       </div>
 
-      <div className="mouse-preview-stage">
-        <div className="mouse-callout-left">
-          <div className="mouse-callout-row top">
-            <span className="mouse-callout-pill">Left Click</span>
-            <span className="mouse-callout-line" />
+      <div className="studio-keyboard-wrap">
+        <div className="mouse-preview-stage">
+          <div className="mouse-callout-left">
+            <div className="mouse-callout-row">
+              <span className="studio-callout-pill">LEFT CLICK</span>
+              <span className="studio-callout-line" />
+            </div>
+            <div className="mouse-callout-row">
+              <span className="studio-callout-pill">BACK</span>
+              <span className="studio-callout-line" />
+            </div>
           </div>
-          <div className="mouse-callout-row bottom">
-            <span className="mouse-callout-pill">Back</span>
-            <span className="mouse-callout-line" />
-          </div>
-        </div>
 
-        <div className="mouse-image-wrap">
-          <img src={mouseTempImage} alt="Artemis Mouse" className="mouse-preview-img" />
-        </div>
+          <div className="mouse-image-wrap">
+            <img src={mouseTempImage} alt="Artemis Mouse" className="mouse-preview-img" />
+          </div>
 
-        <div className="mouse-callout-right">
-          <div className="mouse-callout-row top">
-            <span className="mouse-callout-line" />
-            <span className="mouse-callout-pill">Middle Click</span>
-          </div>
-          <div className="mouse-callout-row mid">
-            <span className="mouse-callout-line" />
-            <span className="mouse-callout-pill">Back</span>
-          </div>
-          <div className="mouse-callout-row bottom">
-            <span className="mouse-callout-line" />
-            <span className="mouse-callout-pill">Forward</span>
+          <div className="mouse-callout-right">
+            <div className="mouse-callout-row">
+              <span className="studio-callout-line" />
+              <span className="studio-callout-pill">MIDDLE CLICK</span>
+            </div>
+            <div className="mouse-callout-row">
+              <span className="studio-callout-line" />
+              <span className="studio-callout-pill">FORWARD</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="device-card-actions">
-        <button type="button" className="square-icon-btn" aria-label="Lighting preset">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-        </button>
-        <button type="button" className="square-icon-btn" aria-label="Mouse sliders">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <circle cx="9" cy="6" r="2" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <circle cx="15" cy="12" r="2" />
-            <line x1="4" y1="18" x2="20" y2="18" />
-            <circle cx="10" cy="18" r="2" />
-          </svg>
-        </button>
+      <div className="studio-device-bottom">
+        <div className="studio-device-sub">
+          WIRELESS
+          <br />
+          GAMING MOUSE
+        </div>
       </div>
-    </section>
+
+      <div className="notch-bottom-left">
+        <SlingButton
+          onSend={onSwitchToKeyboard}
+          padColor="#E4E4E6"
+          iconColor="#080808"
+          accentColor="#C1121F"
+          wellColor="#1A1A1D"
+          bandColor="#5A5B60"
+          size={40}
+          strokeWidth={2.5}
+          armAt={34}
+          maxPull={110}
+          particles={10}
+          ariaLabel="Switch to Nighthawk 75"
+        >
+          <ChevronLeft size={18} strokeWidth={2.5} />
+        </SlingButton>
+      </div>
+    </TiltedCard>
   );
 }

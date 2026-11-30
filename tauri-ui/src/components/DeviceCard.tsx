@@ -1,4 +1,8 @@
+import { ChevronRight } from "lucide-react";
 import type { MutableRefObject, PointerEvent, RefObject } from "react";
+import keyboardHoverBg from "../assets/keyboard-hover-bg.jpg";
+import SlingButton from "./ui/SlingButton";
+import TiltedCard from "./ui/TiltedCard";
 import {
   DEFAULT_LIGHT_BLUR_PX,
   LIGHT_EDGE_INSET_PCT,
@@ -18,6 +22,7 @@ type DeviceCardProps = {
   device: DeviceInfo;
   wireless: boolean;
   onToggleWireless: () => void;
+  onSwitchToMouse: () => void;
   effect: EffectName;
   hex: string;
   isFullKeyboard: boolean;
@@ -56,6 +61,7 @@ export function DeviceCard({
   device,
   wireless,
   onToggleWireless,
+  onSwitchToMouse,
   effect,
   hex,
   isFullKeyboard,
@@ -90,63 +96,47 @@ export function DeviceCard({
   onCloseRebindFlow
 }: DeviceCardProps) {
   return (
-    <section className="card device-card-panel">
-      <div className="device-card-header">
-        <div className="device-title-group">
-          <h1 className="device-title">Nighthawk 75</h1>
-          <div className="device-icon-row">
-            <span className="device-mini-icon" title="Battery">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="6" y="7" width="12" height="14" rx="2" />
-                <line x1="10" y1="3" x2="14" y2="3" />
-                <line x1="9" y1="11" x2="15" y2="11" />
-                <line x1="9" y1="15" x2="15" y2="15" />
-              </svg>
-            </span>
+    <TiltedCard
+      containerWidth="100%"
+      containerHeight="100%"
+      imageWidth="100%"
+      imageHeight="100%"
+      radius={24}
+      perspective={1400}
+      rotateAmplitude={4}
+      scaleOnHover={1.008}
+      glare={0.18}
+      shadow={0.25}
+      showTooltip={false}
+      intro={false}
+      faceClassName="studio-card studio-device-card"
+    >
+      <div
+        className="studio-device-hover-bg"
+        style={{ backgroundImage: `url(${keyboardHoverBg})` }}
+        aria-hidden="true"
+      />
+      <div className="studio-device-top">
+        <h1 className="studio-hero-title">
+          NIGHTHAWK
+          <br />
+          75
+        </h1>
 
-            <button
-              type="button"
-              className={`device-mini-btn ${!wireless ? "active" : ""}`}
-              onClick={() => wireless && onToggleWireless()}
-              title="USB Mode"
-              aria-label="USB connection"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2v15" />
-                <path d="M9 5l3-3 3 3" />
-                <path d="M6 12v-2a1 1 0 0 1 1-1h2" />
-                <path d="M18 11v-1a1 1 0 0 0-1-1h-2" />
-                <circle cx="12" cy="19" r="2" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className={`device-mini-btn ${wireless ? "active" : ""}`}
-              onClick={onToggleWireless}
-              title={wireless ? "Switch to USB" : "Switch to Wireless"}
-              aria-label="Toggle wireless mode"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-                <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                <line x1="12" y1="20" x2="12.01" y2="20" />
-              </svg>
-            </button>
-
-            <span className="status-dot-mini" />
-          </div>
-        </div>
-
-        <div className="connection-pill">
+        <button
+          type="button"
+          className="studio-connection-chip"
+          onClick={onToggleWireless}
+          title="Toggle USB / Wireless"
+        >
           <span className="connection-dot" />
-          <span>{wireless ? "Connected · Wireless" : "Connected · USB"}</span>
-        </div>
+          <span>{wireless ? "WIRELESS" : "USB"}</span>
+        </button>
       </div>
 
-      <div className="device-preview-wrap">
+      <div className="studio-keyboard-wrap">
         <div
-          className="keyboard-stage"
+          className="keyboard-stage studio-keyboard-tilted"
           ref={stageRef}
           style={{ aspectRatio: device.aspectRatio }}
         >
@@ -282,31 +272,32 @@ export function DeviceCard({
         </div>
       </div>
 
-      <div className="device-card-actions">
-        <button type="button" className="square-icon-btn" aria-label="Brightness preset">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2" />
-            <path d="M12 20v2" />
-            <path d="m4.93 4.93 1.41 1.41" />
-            <path d="m17.66 17.66 1.41 1.41" />
-            <path d="M2 12h2" />
-            <path d="M20 12h2" />
-            <path d="m6.34 17.66-1.41 1.41" />
-            <path d="m19.07 4.93-1.41 1.41" />
-          </svg>
-        </button>
-        <button type="button" className="square-icon-btn" aria-label="Device sliders">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <circle cx="9" cy="6" r="2" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <circle cx="15" cy="12" r="2" />
-            <line x1="4" y1="18" x2="20" y2="18" />
-            <circle cx="10" cy="18" r="2" />
-          </svg>
-        </button>
+      <div className="studio-device-bottom">
+        <div className="studio-device-sub">
+          MECHANICAL
+          <br />
+          KEYBOARD
+        </div>
       </div>
-    </section>
+
+      <div className="notch-bottom-left">
+        <SlingButton
+          onSend={onSwitchToMouse}
+          padColor="#E4E4E6"
+          iconColor="#080808"
+          accentColor="#C1121F"
+          wellColor="#1A1A1D"
+          bandColor="#5A5B60"
+          size={40}
+          strokeWidth={2.5}
+          armAt={34}
+          maxPull={110}
+          particles={10}
+          ariaLabel="Switch to Artemis Mouse"
+        >
+          <ChevronRight size={18} strokeWidth={2.5} />
+        </SlingButton>
+      </div>
+    </TiltedCard>
   );
 }

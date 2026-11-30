@@ -146,9 +146,9 @@ export default function LiquidMorphMenu({ items }: LiquidMorphMenuProps) {
             cursor: isOpen ? "default" : "pointer",
           }}
           animate={{
-            width: isOpen ? 280 : 36,
-            height: isOpen ? "calc(100vh - 28px)" : 36,
-            borderRadius: isOpen ? 22 : 10,
+            width: isOpen ? 280 : 34,
+            height: isOpen ? "calc(100vh - 28px)" : 34,
+            borderRadius: isOpen ? 22 : 999,
             scale: 1,
           }}
           whileHover={isOpen ? undefined : { scale: 1.06 }}
@@ -164,8 +164,8 @@ export default function LiquidMorphMenu({ items }: LiquidMorphMenuProps) {
           <motion.div
             className="liquid-menu-accent-layer"
             animate={{
-              backgroundColor: isOpen ? "#C1121F" : "#13100E",
-              borderColor: isOpen ? "#C1121F" : "#2B2D31",
+              backgroundColor: isOpen ? "#C1121F" : "#080808",
+              borderColor: isOpen ? "#C1121F" : "#080808",
             }}
             transition={{ duration: isOpen ? 0.15 : 0.3, ease }}
           />
@@ -192,10 +192,10 @@ export default function LiquidMorphMenu({ items }: LiquidMorphMenuProps) {
               setIsOpen((prev) => !prev);
             }}
             animate={{
-              paddingLeft: isOpen ? 22 : 6,
-              paddingRight: isOpen ? 22 : 6,
-              paddingTop: isOpen ? 20 : 6,
-              height: isOpen ? 64 : 36,
+              paddingLeft: isOpen ? 22 : 5,
+              paddingRight: isOpen ? 22 : 5,
+              paddingTop: isOpen ? 20 : 0,
+              height: isOpen ? 64 : 34,
             }}
             transition={{ duration: 0.65, ease }}
           >

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TiltedCard from "./ui/TiltedCard";
 
 const DPI_STAGES = [400, 800, 1600, 3200] as const;
 const POLLING_RATES = [125, 500, 1000] as const;
@@ -11,31 +12,49 @@ export function MousePerformancePanel() {
   const dpiPct = ((dpi - 400) / (3200 - 400)) * 100;
 
   return (
-    <section className="card lighting-card">
-      <h2 className="card-heading">Performance</h2>
+    <TiltedCard
+      containerWidth="100%"
+      containerHeight="100%"
+      imageWidth="100%"
+      imageHeight="100%"
+      radius={24}
+      perspective={1400}
+      rotateAmplitude={4}
+      scaleOnHover={1.008}
+      glare={0.18}
+      shadow={0.25}
+      showTooltip={false}
+      intro={false}
+      faceClassName="studio-card studio-lighting-card"
+    >
+      <div className="studio-lighting-top">
+        <div className="studio-kicker">MOUSE</div>
+        <h2 className="studio-section-title">PERFORMANCE</h2>
 
-      <div className="lighting-section">
-        <div className="section-label">DPI Stage</div>
-        <div className="effect-chips">
-          {DPI_STAGES.map((stage) => (
-            <button
-              key={stage}
-              type="button"
-              className={`effect-chip ${dpi === stage ? "active" : ""}`}
-              onClick={() => setDpi(stage)}
-            >
-              <span>{stage}</span>
-            </button>
-          ))}
+        <div className="studio-field-group">
+          <div className="studio-field-label">DPI STAGE</div>
+          <div className="studio-chips-row">
+            {DPI_STAGES.map((stage) => (
+              <button
+                key={stage}
+                type="button"
+                className={`studio-chip ${dpi === stage ? "active" : ""}`}
+                onClick={() => setDpi(stage)}
+              >
+                {stage}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="slider-group">
-        <div className="slider-label">DPI</div>
-        <div className="slider-row">
+        <div className="studio-slider-group">
+          <div className="studio-slider-header">
+            <span className="studio-field-label">DPI</span>
+            <span className="studio-slider-pct">{dpi}</span>
+          </div>
           <input
             type="range"
-            className="red-slider"
+            className="studio-slider"
             min={400}
             max={3200}
             step={100}
@@ -43,35 +62,35 @@ export function MousePerformancePanel() {
             style={{ "--slider-pct": `${dpiPct}%` } as React.CSSProperties}
             onChange={(e) => setDpi(Number(e.target.value))}
           />
-          <span className="slider-value">{dpi}</span>
+        </div>
+
+        <div className="studio-field-group">
+          <div className="studio-field-label">POLLING RATE</div>
+          <div className="studio-chips-row">
+            {POLLING_RATES.map((rate) => (
+              <button
+                key={rate}
+                type="button"
+                className={`studio-chip ${pollingRate === rate ? "active" : ""}`}
+                onClick={() => setPollingRate(rate)}
+              >
+                {rate} HZ
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="lighting-section">
-        <div className="section-label">Polling Rate</div>
-        <div className="effect-chips">
-          {POLLING_RATES.map((rate) => (
-            <button
-              key={rate}
-              type="button"
-              className={`effect-chip ${pollingRate === rate ? "active" : ""}`}
-              onClick={() => setPollingRate(rate)}
-            >
-              <span>{rate} Hz</span>
-            </button>
-          ))}
-        </div>
+      <div className="studio-lighting-footer">
+        <button
+          type="button"
+          className="studio-apply-btn"
+          onClick={() => setMouseStatus(`Applied ${dpi} DPI · ${pollingRate} Hz (UI preview)`)}
+        >
+          APPLY TO MOUSE
+        </button>
+        {mouseStatus && <div className="studio-status-line">{mouseStatus}</div>}
       </div>
-
-      <button
-        type="button"
-        className="apply-button"
-        onClick={() => setMouseStatus(`Mouse UI: ${dpi} DPI · ${pollingRate} Hz`)}
-      >
-        Apply to mouse
-      </button>
-
-      {mouseStatus && <div className="lighting-status">{mouseStatus}</div>}
-    </section>
+    </TiltedCard>
   );
 }

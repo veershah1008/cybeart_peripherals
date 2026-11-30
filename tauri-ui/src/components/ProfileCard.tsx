@@ -1,67 +1,52 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
+import TiltedCard from "./ui/TiltedCard";
 
-type ProfileId = "profile1" | "profile2";
+type ProfileCardProps = {
+  onShopNow: (event: MouseEvent<HTMLAnchorElement>) => void;
+};
 
-export function ProfileCard() {
-  const [activeProfile, setActiveProfile] = useState<ProfileId>("profile1");
+const PROFILES = [
+  { id: 1, title: "PROFILE 1", mode: "GAMING" },
+  { id: 2, title: "PROFILE 2", mode: "WORK" },
+  { id: 3, title: "PROFILE 3", mode: "CUSTOM" }
+];
+
+export function ProfileCard({ onShopNow }: ProfileCardProps) {
+  const [idx, setIdx] = useState(0);
+  const current = PROFILES[idx];
 
   return (
-    <section className="card bottom-card profile-card">
-      <div className="card-header-row">
-        <h2 className="card-heading">Profile</h2>
-        <span className="card-chevron" aria-hidden="true">›</span>
-      </div>
+    <TiltedCard
+      containerWidth="100%"
+      containerHeight="100%"
+      imageWidth="100%"
+      imageHeight="100%"
+      radius={24}
+      perspective={1100}
+      rotateAmplitude={6}
+      scaleOnHover={1.012}
+      glare={0.22}
+      shadow={0.25}
+      showTooltip={false}
+      intro={false}
+      faceClassName="studio-card studio-profile-card"
+      onClick={() => setIdx((prev) => (prev + 1) % PROFILES.length)}
+    >
+      <div className="studio-kicker">ACTIVE PROFILE</div>
+      <h2 className="studio-section-title studio-profile-title">{current.title}</h2>
+      <div className="studio-profile-sub">{current.mode} · 2 MORE PROFILES</div>
 
-      <div className="profile-list">
-        <button
-          type="button"
-          className={`profile-item ${activeProfile === "profile1" ? "active" : ""}`}
-          onClick={() => setActiveProfile("profile1")}
+      <div className="notch-bottom-right" onClick={(e) => e.stopPropagation()}>
+        <a
+          className="notch-shop-pill"
+          href="https://cybeart.com"
+          onClick={onShopNow}
         >
-          <span className="profile-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="6" y1="12" x2="10" y2="12" />
-              <line x1="8" y1="10" x2="8" y2="14" />
-              <line x1="15" y1="13" x2="15.01" y2="13" />
-              <line x1="18" y1="11" x2="18.01" y2="11" />
-              <rect x="2" y="6" width="20" height="12" rx="4" />
-            </svg>
-          </span>
-          <span className="profile-text">
-            <span className="profile-name">Profile 1</span>
-            <span className="profile-sub">Gaming</span>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className={`profile-item ${activeProfile === "profile2" ? "active" : ""}`}
-          onClick={() => setActiveProfile("profile2")}
-        >
-          <span className="profile-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="7" width="18" height="13" rx="2" />
-              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            </svg>
-          </span>
-          <span className="profile-text">
-            <span className="profile-name">Profile 2</span>
-            <span className="profile-sub">Work</span>
-          </span>
-        </button>
-
-        <button type="button" className="profile-item profile-new">
-          <span className="profile-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </span>
-          <span className="profile-text">
-            <span className="profile-name">New Profile</span>
-          </span>
-        </button>
+          SHOP
+          <br />
+          CYBEART.COM
+        </a>
       </div>
-    </section>
+    </TiltedCard>
   );
 }

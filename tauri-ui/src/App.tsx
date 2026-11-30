@@ -1,7 +1,9 @@
 import { invoke } from "@tauri-apps/api/tauri";
 import { checkUpdate, installUpdate } from "@tauri-apps/api/updater";
 import { open as openExternal } from "@tauri-apps/api/shell";
+import { PlusCircle, Radar, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CircleMenu } from "./components/ui/circle-menu";
 import keyboardDeviceImage from "./assets/keyboard-batman-transparent.png";
 import keyboardGapMask from "./assets/keyboard-gap-mask.png";
 import fullKeyboardDeviceImage from "./assets/nighthawk-full-transparent.png";
@@ -9,14 +11,11 @@ import fullKeyboardGapMask from "./assets/nighthawk-full-gap-mask.png";
 import { DeviceCard } from "./components/DeviceCard";
 import { LightingPanel } from "./components/LightingPanel";
 import { MacrosCard } from "./components/MacrosCard";
-import { MouseButtonsCard } from "./components/MouseButtonsCard";
 import { MouseDeviceCard } from "./components/MouseDeviceCard";
 import { MousePerformancePanel } from "./components/MousePerformancePanel";
 import { ProfileCard } from "./components/ProfileCard";
-import { PromoCard } from "./components/PromoCard";
 import { RebindDrawer } from "./components/RebindDrawer";
-import { SettingsCard } from "./components/SettingsCard";
-import { TopBar, type DeviceTab } from "./components/TopBar";
+import { TopBar, type DeviceTab, type NavTab } from "./components/TopBar";
 import {
   buildEdgeLightSegments,
   DEFAULT_EDGE_LAYOUT_SCALE_X,
@@ -44,8 +43,10 @@ import type {
 } from "./types/cybeart";
 
 function App() {
+  const [activeNav, setActiveNav] = useState<NavTab>("home");
   const [activeDeviceTab, setActiveDeviceTab] = useState<DeviceTab>("keyboard");
-  const [effect, setEffect] = useState<EffectName>("Static");
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [effect, setEffect] = useState<EffectName>("Spectrum");
   const [selectedDeviceId] = useState<DeviceId>("nighthawk75");
   const [hex, setHex] = useState("#ff3b4e");
   const [brightness, setBrightness] = useState(4);
@@ -531,8 +532,22 @@ function App() {
   );
 
   return (
-    <div className="app-shell">
+    <div className="studio-shell">
       <TopBar
+        activeNav={activeNav}
+        onChangeNav={(nav) => {
+          setActiveNav(nav);
+          if (nav === "settings") {
+            setShowSettingsModal(true);
+          } else {
+            setShowSettingsModal(false);
+          }
+          if (nav === "devices") {
+            setActiveDeviceTab((prev) => (prev === "keyboard" ? "mouse" : "keyboard"));
+          } else if (nav === "home" || nav === "lighting") {
+            setActiveDeviceTab("keyboard");
+          }
+        }}
         activeDeviceTab={activeDeviceTab}
         onChangeDeviceTab={setActiveDeviceTab}
         onOpenShop={() => {
@@ -545,102 +560,154 @@ function App() {
         onClose={handleClose}
       />
 
-      <main className="dashboard">
-        {activeDeviceTab === "keyboard" ? (
-          <>
-            <div className="top-row">
-              <DeviceCard
-                device={selectedDevice}
-                wireless={wireless}
-                onToggleWireless={() => setWireless((prev) => !prev)}
-                effect={effect}
-                hex={hex}
-                isFullKeyboard={isFullKeyboard}
-                layoutKeys={layoutKeys}
-                keyOffsets={keyOffsets}
-                editMode={editMode}
-                activeKeyId={activeKeyId}
-                activeLayoutKey={activeLayoutKey}
-                perKeyColors={perKeyColors}
-                edgeLights={edgeLights}
-                showRebindPrompt={showRebindPrompt}
-                stageRef={stageRef}
-                draggedKeyRef={draggedKeyRef}
-                layoutPadding={layoutPadding}
-                layoutOffsetX={layoutOffsetX}
-                layoutOffsetY={layoutOffsetY}
-                layoutScale={layoutScale}
-                layoutScaleX={layoutScaleX}
-                layoutScaleY={layoutScaleY}
-                imageOffsetX={imageOffsetX}
-                imageOffsetY={imageOffsetY}
-                imageScaleX={imageScaleX}
-                imageScaleY={imageScaleY}
-                getPreviewColor={getPreviewColor}
-                onStartPerKeyPaint={startPerKeyPaint}
-                onContinuePerKeyPaint={continuePerKeyPaint}
-                onStartKeyDrag={startKeyDrag}
-                onSetActiveKeyId={setActiveKeyId}
-                onPaintKey={paintKey}
-                onStartRebindFlow={startRebindFlow}
-                onOpenRebindKeyboard={openRebindKeyboard}
-                onCloseRebindFlow={closeRebindFlow}
-              />
+      <main className="studio-grid">
+        <div className="studio-left-col">
+          {activeDeviceTab === "keyboard" ? (
+            <DeviceCard
+              device={selectedDevice}
+              wireless={wireless}
+              onToggleWireless={() => setWireless((prev) => !prev)}
+              onSwitchToMouse={() => setActiveDeviceTab("mouse")}
+              effect={effect}
+              hex={hex}
+              isFullKeyboard={isFullKeyboard}
+              layoutKeys={layoutKeys}
+              keyOffsets={keyOffsets}
+              editMode={editMode}
+              activeKeyId={activeKeyId}
+              activeLayoutKey={activeLayoutKey}
+              perKeyColors={perKeyColors}
+              edgeLights={edgeLights}
+              showRebindPrompt={showRebindPrompt}
+              stageRef={stageRef}
+              draggedKeyRef={draggedKeyRef}
+              layoutPadding={layoutPadding}
+              layoutOffsetX={layoutOffsetX}
+              layoutOffsetY={layoutOffsetY}
+              layoutScale={layoutScale}
+              layoutScaleX={layoutScaleX}
+              layoutScaleY={layoutScaleY}
+              imageOffsetX={imageOffsetX}
+              imageOffsetY={imageOffsetY}
+              imageScaleX={imageScaleX}
+              imageScaleY={imageScaleY}
+              getPreviewColor={getPreviewColor}
+              onStartPerKeyPaint={startPerKeyPaint}
+              onContinuePerKeyPaint={continuePerKeyPaint}
+              onStartKeyDrag={startKeyDrag}
+              onSetActiveKeyId={setActiveKeyId}
+              onPaintKey={paintKey}
+              onStartRebindFlow={startRebindFlow}
+              onOpenRebindKeyboard={openRebindKeyboard}
+              onCloseRebindFlow={closeRebindFlow}
+            />
+          ) : (
+            <MouseDeviceCard onSwitchToKeyboard={() => setActiveDeviceTab("keyboard")} />
+          )}
 
-              <LightingPanel
-                effect={effect}
-                onChangeEffect={setEffect}
-                hex={hex}
-                onChangeHex={setHex}
-                selectedPerKeyHex={selectedPerKeyHex}
-                activeKeyId={activeKeyId}
-                onApplyColorToSelectedKey={applyColorToSelectedKey}
-                onFillAllKeys={fillAllKeysWithColor}
-                onClearPerKeyColors={clearPerKeyColors}
-                brightness={brightness}
-                onChangeBrightness={setBrightness}
-                speed={speed}
-                onChangeSpeed={setSpeed}
-                randomColor={randomColor}
-                onChangeRandomColor={setRandomColor}
-                onApplyEffect={applyEffect}
-                onApplyPreset={applyPreset}
-                status={status}
-              />
-            </div>
+          <div className="studio-bottom-left-row">
+            <ProfileCard onShopNow={handleShopNow} />
+            <MacrosCard />
+          </div>
+        </div>
 
-            <div className="bottom-row">
-              <ProfileCard />
-              <MacrosCard />
-              <SettingsCard onCheckForUpdates={checkForUpdates} />
-              <PromoCard variant="keyboard" onShopNow={handleShopNow} />
-            </div>
+        <div className="studio-right-col">
+          {activeDeviceTab === "keyboard" ? (
+            <LightingPanel
+              effect={effect}
+              onChangeEffect={setEffect}
+              hex={hex}
+              onChangeHex={setHex}
+              selectedPerKeyHex={selectedPerKeyHex}
+              activeKeyId={activeKeyId}
+              onApplyColorToSelectedKey={applyColorToSelectedKey}
+              onFillAllKeys={fillAllKeysWithColor}
+              onClearPerKeyColors={clearPerKeyColors}
+              brightness={brightness}
+              onChangeBrightness={setBrightness}
+              speed={speed}
+              onChangeSpeed={setSpeed}
+              randomColor={randomColor}
+              onChangeRandomColor={setRandomColor}
+              onApplyEffect={applyEffect}
+              onApplyPreset={applyPreset}
+              status={status}
+            />
+          ) : (
+            <MousePerformancePanel />
+          )}
+        </div>
 
-            {showRebindKeyboard && (
-              <RebindDrawer
-                rebindTargetKey={rebindTargetKey}
-                rebindTargetKeyId={rebindTargetKeyId}
-                remappedKeys={remappedKeys}
-                layoutKeys={layoutKeys}
-                onClose={closeRebindFlow}
-                onSelectSourceKey={selectRebindSourceKey}
-              />
-            )}
-          </>
-        ) : (
-          <>
-            <div className="top-row">
-              <MouseDeviceCard />
-              <MousePerformancePanel />
-            </div>
+        <div className="studio-junction-slot">
+          <CircleMenu
+            items={[
+              {
+                label: "Add New Device",
+                icon: <PlusCircle size={18} />,
+                onClick: () => setStatus("Add New Device: select USB or 2.4G receiver")
+              },
+              {
+                label: "Auto Detect",
+                icon: <Radar size={18} />,
+                onClick: () => setStatus("Auto Detect: Nighthawk 75 ready")
+              },
+              {
+                label: "Manually Select",
+                icon: <SlidersHorizontal size={18} />,
+                onClick: () => {
+                  setActiveDeviceTab((prev) => (prev === "keyboard" ? "mouse" : "keyboard"));
+                }
+              }
+            ]}
+          />
+        </div>
 
-            <div className="bottom-row">
-              <ProfileCard />
-              <MouseButtonsCard />
-              <SettingsCard onCheckForUpdates={checkForUpdates} />
-              <PromoCard variant="mouse" onShopNow={handleShopNow} />
+        {showRebindKeyboard && (
+          <RebindDrawer
+            rebindTargetKey={rebindTargetKey}
+            rebindTargetKeyId={rebindTargetKeyId}
+            remappedKeys={remappedKeys}
+            layoutKeys={layoutKeys}
+            onClose={closeRebindFlow}
+            onSelectSourceKey={selectRebindSourceKey}
+          />
+        )}
+
+        {showSettingsModal && (
+          <div className="studio-settings-overlay" onClick={() => setShowSettingsModal(false)}>
+            <div className="studio-settings-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="studio-settings-header">
+                <div>
+                  <div className="studio-kicker">SYSTEM</div>
+                  <h2 className="studio-section-title">SETTINGS</h2>
+                </div>
+                <button
+                  type="button"
+                  className="studio-chip"
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    setActiveNav("home");
+                  }}
+                >
+                  CLOSE
+                </button>
+              </div>
+              <div className="studio-settings-rows">
+                <div className="studio-settings-row">
+                  <span>DEVICE</span>
+                  <span>NIGHTHAWK 75</span>
+                </div>
+                <div className="studio-settings-row">
+                  <span>APP VERSION</span>
+                  <span>CYBEART CONTROL CENTER</span>
+                </div>
+              </div>
+              <button type="button" className="studio-apply-btn" onClick={checkForUpdates}>
+                CHECK FOR UPDATES
+              </button>
+              {status && <div className="studio-status-line">{status}</div>}
             </div>
-          </>
+          </div>
         )}
       </main>
     </div>
